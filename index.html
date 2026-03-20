@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>求人応募マネージャー</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #18181f;
+    --surface2: #22222c;
+    --border: #2e2e3a;
+    --accent: #6ee7b7;
+    --accent2: #818cf8;
+    --accent3: #f472b6;
+    --accent4: #fbbf24;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --danger: #f87171;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .logo span {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 24px;
+  }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+  }
+
+  .stat-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  /* Main layout */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  /* Add form */
+  .add-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    font-family: 'Space Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .form-grid .full { grid-column: 1 / -1; }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent2);
+    box-shadow: 0 0 0 3px rgba(129,140,248,0.15);
+  }
+
+  select option { background: var(--surface2); }
+
+  textarea { resize: vertical; min-height: 72px; }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #34d399);
+    color: #0f0f13;
+    font-weight: 700;
+  }
+
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(110,231,183,0.3); }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover { border-color: var(--accent2); color: var(--text); }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid rgba(248,113,113,0.3);
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .btn-danger:hover { background: rgba(248,113,113,0.1); }
+
+  .btn-bulk {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+
+  .btn-bulk:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .btn-bulk.active { border-color: var(--accent); color: var(--accent); background: rgba(110,231,183,0.08); }
+
+  /* Controls bar */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .search-wrap input {
+    padding-left: 36px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  .filter-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 500;
+  }
+
+  .filter-btn:hover { border-color: var(--accent2); color: var(--text); }
+  .filter-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(110,231,183,0.08); }
+
+  /* Bulk actions */
+  .bulk-bar {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    background: rgba(129,140,248,0.08);
+    border: 1px solid rgba(129,140,248,0.3);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .bulk-bar.visible { display: flex; }
+
+  .bulk-count {
+    font-size: 13px;
+    color: var(--accent2);
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .bulk-status-select {
+    width: auto;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  /* Cards */
+  .jobs-grid {
+    display: grid;
+    gap: 14px;
+  }
+
+  .job-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: all 0.2s;
+    animation: fadeIn 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .job-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+    background: var(--card-accent, var(--border));
+    transition: background 0.2s;
+  }
+
+  .job-card:hover { border-color: #3a3a48; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+  .job-card.selected { border-color: rgba(129,140,248,0.4); background: rgba(129,140,248,0.04); }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .card-checkbox {
+    width: 18px; height: 18px;
+    accent-color: var(--accent2);
+    cursor: pointer;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .card-main { flex: 1; min-width: 0; }
+
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+
+  .job-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .company-name {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+
+  .badge {
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .badge-indeed { background: rgba(20,184,166,0.15); color: #2dd4bf; border: 1px solid rgba(20,184,166,0.3); }
+  .badge-doda { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+  .badge-direct { background: rgba(244,114,182,0.15); color: #f472b6; border: 1px solid rgba(244,114,182,0.3); }
+  .badge-other { background: rgba(148,163,184,0.15); color: #94a3b8; border: 1px solid rgba(148,163,184,0.3); }
+
+  .status-badge {
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .status-未応募 { background: rgba(100,116,139,0.2); color: #94a3b8; }
+  .status-応募済 { background: rgba(99,102,241,0.2); color: #818cf8; }
+  .status-書類選考中 { background: rgba(245,158,11,0.2); color: #fbbf24; }
+  .status-面接中 { background: rgba(249,115,22,0.2); color: #fb923c; }
+  .status-内定 { background: rgba(34,197,94,0.2); color: #4ade80; }
+  .status-不採用 { background: rgba(239,68,68,0.15); color: #f87171; }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .card-url {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+  }
+
+  .card-memo {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 8px 12px;
+    background: var(--surface2);
+    border-radius: 6px;
+    border-left: 2px solid var(--border);
+  }
+
+  .open-link {
+    color: var(--accent2);
+    text-decoration: none;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.2s;
+  }
+
+  .open-link:hover { color: var(--accent); }
+
+  .status-select {
+    width: auto;
+    padding: 4px 8px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+  .empty-state p { font-size: 14px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 999;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    header { padding: 14px 16px; }
+    .header-stats { display: none; }
+    .container { padding: 20px 16px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-grid .full { grid-column: 1; }
+    .card-actions { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">💼</div>
+    <div>
+      <h1>JOB TRACKER</h1>
+      <span>求人応募マネージャー</span>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill">
+      <div class="stat-dot" style="background:#818cf8"></div>
+      <span id="statTotal">0件</span>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-dot" style="background:#fbbf24"></div>
+      <span id="statActive">選考中 0件</span>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-dot" style="background:#4ade80"></div>
+      <span id="statOffer">内定 0件</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Add form -->
+  <div class="add-section">
+    <div class="section-title">＋ 求人を追加</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>求人タイトル *</label>
+        <input type="text" id="fTitle" placeholder="例：フロントエンドエンジニア">
+      </div>
+      <div class="form-group">
+        <label>会社名 *</label>
+        <input type="text" id="fCompany" placeholder="例：株式会社〇〇">
+      </div>
+      <div class="form-group full">
+        <label>求人URL</label>
+        <input type="url" id="fUrl" placeholder="https://...">
+      </div>
+      <div class="form-group">
+        <label>媒体</label>
+        <select id="fSource">
+          <option value="indeed">Indeed</option>
+          <option value="doda">Doda</option>
+          <option value="direct">直接応募</option>
+          <option value="other">その他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>ステータス</label>
+        <select id="fStatus">
+          <option>未応募</option>
+          <option>応募済</option>
+          <option>書類選考中</option>
+          <option>面接中</option>
+          <option>内定</option>
+          <option>不採用</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>メモ</label>
+        <textarea id="fMemo" placeholder="給与・条件・気になる点など"></textarea>
+      </div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="addJob()">✚ 追加する</button>
+      <button class="btn btn-secondary" onclick="clearForm()">クリア</button>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="会社名・タイトルで検索..." oninput="renderJobs()">
+    </div>
+    <div class="filter-group">
+      <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">すべて</button>
+      <button class="filter-btn" data-filter="indeed" onclick="setFilter('indeed', this)">Indeed</button>
+      <button class="filter-btn" data-filter="doda" onclick="setFilter('doda', this)">Doda</button>
+      <button class="filter-btn" data-filter="direct" onclick="setFilter('direct', this)">直接</button>
+    </div>
+    <div class="filter-group">
+      <button class="filter-btn active" data-status="all" onclick="setStatusFilter('all', this)">全状態</button>
+      <button class="filter-btn" data-status="未応募" onclick="setStatusFilter('未応募', this)">未応募</button>
+      <button class="filter-btn" data-status="選考中" onclick="setStatusFilter('選考中', this)">選考中</button>
+      <button class="filter-btn" data-status="内定" onclick="setStatusFilter('内定', this)">内定</button>
+    </div>
+  </div>
+
+  <!-- Bulk bar -->
+  <div class="bulk-bar" id="bulkBar">
+    <span class="bulk-count" id="bulkCount">0件選択中</span>
+    <button class="btn btn-bulk active" onclick="openSelectedTabs()">🔗 選択した求人を一括で開く</button>
+    <select class="bulk-status-select" id="bulkStatusSelect">
+      <option value="">ステータスを一括変更...</option>
+      <option>未応募</option>
+      <option>応募済</option>
+      <option>書類選考中</option>
+      <option>面接中</option>
+      <option>内定</option>
+      <option>不採用</option>
+    </select>
+    <button class="btn btn-secondary" onclick="applyBulkStatus()" style="padding:6px 12px;font-size:12px">適用</button>
+    <button class="btn btn-secondary" onclick="clearSelection()" style="padding:6px 12px;font-size:12px;margin-left:auto">選択解除</button>
+  </div>
+
+  <!-- Jobs list -->
+  <div class="jobs-grid" id="jobsList"></div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let jobs = JSON.parse(localStorage.getItem('jobTracker') || '[]');
+let currentFilter = 'all';
+let currentStatusFilter = 'all';
+
+const sourceLabels = { indeed:'Indeed', doda:'Doda', direct:'直接応募', other:'その他' };
+const sourceColors = {
+  indeed: '#2dd4bf', doda: '#fbbf24', direct: '#f472b6', other: '#94a3b8'
+};
+const statusAccent = {
+  '未応募':'#64748b','応募済':'#818cf8','書類選考中':'#fbbf24','面接中':'#fb923c','内定':'#4ade80','不採用':'#f87171'
+};
+
+function save() {
+  localStorage.setItem('jobTracker', JSON.stringify(jobs));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function addJob() {
+  const title = document.getElementById('fTitle').value.trim();
+  const company = document.getElementById('fCompany').value.trim();
+  if (!title || !company) { showToast('⚠ タイトルと会社名は必須です'); return; }
+  const job = {
+    id: Date.now(),
+    title,
+    company,
+    url: document.getElementById('fUrl').value.trim(),
+    source: document.getElementById('fSource').value,
+    status: document.getElementById('fStatus').value,
+    memo: document.getElementById('fMemo').value.trim(),
+    added: new Date().toLocaleDateString('ja-JP'),
+    selected: false
+  };
+  jobs.unshift(job);
+  save();
+  clearForm();
+  renderJobs();
+  showToast('✓ 求人を追加しました');
+}
+
+function clearForm() {
+  ['fTitle','fCompany','fUrl','fMemo'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fSource').value = 'indeed';
+  document.getElementById('fStatus').value = '未応募';
+}
+
+function deleteJob(id) {
+  jobs = jobs.filter(j => j.id !== id);
+  save();
+  renderJobs();
+  showToast('削除しました');
+}
+
+function updateStatus(id, status) {
+  const j = jobs.find(j => j.id === id);
+  if (j) { j.status = status; save(); renderJobs(); }
+}
+
+function toggleSelect(id) {
+  const j = jobs.find(j => j.id === id);
+  if (j) { j.selected = !j.selected; renderJobs(); }
+}
+
+function clearSelection() {
+  jobs.forEach(j => j.selected = false);
+  renderJobs();
+}
+
+function openSelectedTabs() {
+  const selected = jobs.filter(j => j.selected && j.url);
+  if (!selected.length) { showToast('⚠ URLのある求人を選択してください'); return; }
+  selected.forEach(j => window.open(j.url, '_blank'));
+  showToast(`🔗 ${selected.length}件のページを開きました`);
+}
+
+function applyBulkStatus() {
+  const status = document.getElementById('bulkStatusSelect').value;
+  if (!status) { showToast('⚠ ステータスを選んでください'); return; }
+  const count = jobs.filter(j => j.selected).length;
+  jobs.filter(j => j.selected).forEach(j => j.status = status);
+  save();
+  renderJobs();
+  showToast(`✓ ${count}件を「${status}」に変更しました`);
+}
+
+function setFilter(val, el) {
+  currentFilter = val;
+  document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderJobs();
+}
+
+function setStatusFilter(val, el) {
+  currentStatusFilter = val;
+  document.querySelectorAll('[data-status]').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderJobs();
+}
+
+function renderJobs() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = jobs.filter(j => {
+    const matchSource = currentFilter === 'all' || j.source === currentFilter;
+    const matchStatus = currentStatusFilter === 'all'
+      || (currentStatusFilter === '選考中' && ['書類選考中','面接中','応募済'].includes(j.status))
+      || j.status === currentStatusFilter;
+    const matchSearch = !search || j.title.toLowerCase().includes(search) || j.company.toLowerCase().includes(search);
+    return matchSource && matchStatus && matchSearch;
+  });
+
+  const selectedAll = jobs.filter(j => j.selected);
+  const bulkBar = document.getElementById('bulkBar');
+  document.getElementById('bulkCount').textContent = `${selectedAll.length}件選択中`;
+  bulkBar.classList.toggle('visible', selectedAll.length > 0);
+
+  // Stats
+  document.getElementById('statTotal').textContent = `全${jobs.length}件`;
+  document.getElementById('statActive').textContent = `選考中 ${jobs.filter(j => ['書類選考中','面接中','応募済'].includes(j.status)).length}件`;
+  document.getElementById('statOffer').textContent = `内定 ${jobs.filter(j => j.status === '内定').length}件`;
+
+  const list = document.getElementById('jobsList');
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>求人が見つかりません</p></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(j => {
+    const accent = statusAccent[j.status] || '#64748b';
+    const badgeClass = `badge badge-${j.source}`;
+    return `
+    <div class="job-card ${j.selected ? 'selected' : ''}" style="--card-accent:${accent}">
+      <div class="card-header">
+        <input type="checkbox" class="card-checkbox" ${j.selected ? 'checked' : ''} onchange="toggleSelect(${j.id})">
+        <div class="card-main">
+          <div class="card-title-row">
+            <span class="job-title">${esc(j.title)}</span>
+            <span class="${badgeClass}">${sourceLabels[j.source]}</span>
+            <span class="status-badge status-${j.status}">${j.status}</span>
+          </div>
+          <div class="company-name">🏢 ${esc(j.company)} &nbsp;·&nbsp; 📅 ${j.added}</div>
+          <div class="card-meta">
+            ${j.url ? `<a href="${esc(j.url)}" target="_blank" class="open-link">🔗 求人を開く</a>` : '<span style="font-size:12px;color:var(--text-muted)">URLなし</span>'}
+            <select class="status-select" onchange="updateStatus(${j.id}, this.value)">
+              ${['未応募','応募済','書類選考中','面接中','内定','不採用'].map(s => `<option ${s===j.status?'selected':''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          ${j.memo ? `<div class="card-memo">📝 ${esc(j.memo)}</div>` : ''}
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-danger" onclick="deleteJob(${j.id})">削除</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Sample data
+if (!jobs.length) {
+  jobs = [
+    { id: 1, title: 'Webエンジニア（React）', company: '株式会社テックサンプル', url: 'https://indeed.com', source: 'indeed', status: '書類選考中', memo: '年収500〜700万・フルリモート', added: '2026/3/18', selected: false },
+    { id: 2, title: 'バックエンドエンジニア', company: '合同会社クラウド', url: 'https://doda.jp', source: 'doda', status: '未応募', memo: 'Go・Python経験者優遇', added: '2026/3/19', selected: false },
+  ];
+  save();
+}
+
+renderJobs();
+</script>
+</body>
+</html>
